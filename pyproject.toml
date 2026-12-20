@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -12,7 +12,6 @@ classifiers = [
     "Framework :: Django :: 6.0",
     "Framework :: Django :: 6.1",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3 :: Only",
@@ -28,70 +27,78 @@ classifiers = [
 ]
 dependencies = ["django>=5.2", "django-q2"]
 description = "An asynchronous Django email backend for Django Q2"
-license = { "file" = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 name = "django-q2-email-backend"
 readme = "README.rst"
 requires-python = ">=3.10"
 version = "3.0.0"
 
-[dependency-groups]
-test = ["coverage[toml]", "django-stubs", "ruff", "ty"]
-
 [project.urls]
 Homepage = "https://github.com/knyghty/django-q2-email-backend"
 Repository = "https://github.com/knyghty/django-q2-email-backend"
 
+[dependency-groups]
+dev = ["coverage[toml]", "django-stubs", "prek", "pytest", "pytest-django", "ty"]
+
 [tool.coverage.run]
 branch = true
-source = ["."]
+relative_files = true
+source = ["django_q2_email_backend"]
 
 [tool.hatch.build.targets.sdist]
-exclude = ["/tests", "requirements.txt", "runtests.py"]
+only-include = ["django_q2_email_backend"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["django_q2_email_backend"]
 
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+
 [tool.ruff.lint]
-ignore = ["ISC001"]
 select = [
+    "A",
     "ANN",
-    "ASYNC",
     "B",
     "BLE",
     "C4",
-    "C90",
     "DJ",
+    "DTZ",
     "E",
+    "EM",
     "ERA",
-    "EXE",
     "F",
-    "FA",
     "FLY",
+    "FURB",
     "G",
     "I",
-    "INP",
-    "INT",
     "ISC",
+    "LOG",
     "N",
     "PERF",
-    "PGH",
     "PIE",
+    "PL",
+    "PT",
     "PTH",
-    "PYI",
     "RET",
-    "RSE",
     "RUF",
     "S",
     "SIM",
-    "SLOT",
-    "T10",
     "T20",
-    "TCH",
+    "TC",
     "TRY",
     "UP",
     "W",
-    "YTT",
 ]
+ignore = ["RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"django_q2_email_backend/apps.py" = ["PLC0415"]
+"tests/*" = ["PT009", "PT027", "S101", "S105", "S106", "S107"]
 
 [tool.ruff.lint.isort]
 force-single-line = true
