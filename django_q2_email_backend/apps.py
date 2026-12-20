@@ -1,4 +1,5 @@
 from django.apps import AppConfig
+from django.core.checks import register
 
 
 class Q2EmailBackendConfig(AppConfig):
@@ -7,4 +8,6 @@ class Q2EmailBackendConfig(AppConfig):
     label = "q2_email_backend"
 
     def ready(self) -> None:
-        from . import checks  # NOQA: F401
+        from .checks import check_using_options
+
+        register(check_using_options)

@@ -1,6 +1,7 @@
 import warnings
 from email.message import MIMEPart
 from email.mime.text import MIMEText
+from typing import Any
 from unittest import skipIf
 
 import django
@@ -37,7 +38,7 @@ MAILERS = {
 class TestEmailBackend(TestCase):
     def setUp(self) -> None:
         self.backend = Q2EmailBackend()
-        self.message_data = {
+        self.message_data: dict[str, Any] = {
             "subject": "Subject",
             "body": "Message",
             "from_email": "foo@example.com",
@@ -73,7 +74,9 @@ class TestEmailBackend(TestCase):
         num_sent = self.backend.send_messages([message])
 
         self.assertEqual(num_sent, 1)
-        self.assertEqual(mail.outbox[0].alternatives, [("<p>HTML</p>", "text/html")])
+        sent = mail.outbox[0]
+        assert isinstance(sent, mail.EmailMultiAlternatives)
+        self.assertEqual(sent.alternatives, [("<p>HTML</p>", "text/html")])
 
     def test_send_email_with_attachment(self) -> None:
         message = mail.EmailMessage(**self.message_data)
@@ -159,20 +162,28 @@ class TestMailers(TestCase):
 class TestChecks(SimpleTestCase):
     def assert_error(self, mailers: dict[str, object], error_id: str) -> None:
         with override_settings(MAILERS=mailers):
-            errors = check_using_options(None)
+            errors = check_using_options(app_configs=None)
 
         self.assertEqual([error.id for error in errors], [error_id])
 
     def test_valid(self) -> None:
         with override_settings(MAILERS=MAILERS):
-            self.assertEqual(check_using_options(None), [])
+            self.assertEqual(check_using_options(app_configs=None), [])
 
     def test_no_mailers(self) -> None:
-        self.assertEqual(check_using_options(None), [])
+        self.assertEqual(check_using_options(app_configs=None), [])
+
+    def test_mailer_without_backend(self) -> None:
+        with override_settings(MAILERS={"default": {}}):
+            self.assertEqual(check_using_options(app_configs=None), [])
+
+    def test_backend_that_cannot_be_imported(self) -> None:
+        with override_settings(MAILERS={"default": {"BACKEND": "nonexistent.Backend"}}):
+            self.assertEqual(check_using_options(app_configs=None), [])
 
     def test_backend_that_is_not_a_class(self) -> None:
         with override_settings(MAILERS={"default": {"BACKEND": "os.path.join"}}):
-            self.assertEqual(check_using_options(None), [])
+            self.assertEqual(check_using_options(app_configs=None), [])
 
     def test_using_is_required(self) -> None:
         self.assert_error(
@@ -199,7 +210,7 @@ class TestChecks(SimpleTestCase):
                 "other": {"BACKEND": QUEUED, "OPTIONS": {"using": "default"}},
             }
         ):
-            errors = check_using_options(None)
+            errors = check_using_options(app_configs=None)
 
         self.assertEqual(
             [error.id for error in errors],

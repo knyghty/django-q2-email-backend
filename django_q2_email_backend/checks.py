@@ -3,7 +3,6 @@ from typing import Any
 from django.conf import settings
 from django.core.checks import CheckMessage
 from django.core.checks import Error
-from django.core.checks import register
 from django.utils.module_loading import import_string
 
 from .backends import Q2EmailBackend
@@ -19,7 +18,6 @@ def is_queued(backend_path: str | None) -> bool:
     return isinstance(backend_class, type) and issubclass(backend_class, Q2EmailBackend)
 
 
-@register
 def check_using_options(
     app_configs: Any,  # NOQA: ANN401
     **kwargs: Any,  # NOQA: ANN401
