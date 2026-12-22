@@ -11,9 +11,11 @@ from django_q.tasks import async_task
 from . import utils
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from django.core.mail import EmailMessage
 
-    from .typing import EmailMessageData
+    from .utils import EmailMessageData
 
 Q2_EMAIL_BACKEND = getattr(
     settings, "Q2_EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend"
@@ -51,7 +53,7 @@ class Q2EmailBackend(BaseEmailBackend):
         self.init_kwargs = kwargs
         super().__init__()
 
-    def send_messages(self, email_messages: list["EmailMessage"]) -> int:
+    def send_messages(self, email_messages: "Sequence[EmailMessage]") -> int:
         num_sent = 0
         for email_message in email_messages:
             serialized_email_message = utils.to_dict(email_message)

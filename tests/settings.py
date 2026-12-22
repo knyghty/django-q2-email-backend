@@ -17,7 +17,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-SECRET_KEY = "django-insecure-dummy"  # NOQA: S105
+SECRET_KEY = "django-insecure-dummy"
 
 Q_CLUSTER = {
     "orm": "default",
