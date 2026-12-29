@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.27", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
@@ -27,12 +27,12 @@ classifiers = [
 ]
 dependencies = ["django>=5.2", "django-q2"]
 description = "An asynchronous Django email backend for Django Q2"
+dynamic = ["version"]
 license = "MIT"
 license-files = ["LICENSE"]
 name = "django-q2-email-backend"
 readme = "README.rst"
 requires-python = ">=3.10"
-version = "3.0.0"
 
 [project.urls]
 Homepage = "https://github.com/knyghty/django-q2-email-backend"
@@ -51,6 +51,9 @@ only-include = ["django_q2_email_backend"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["django_q2_email_backend"]
+
+[tool.hatch.version]
+source = "vcs"
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "tests.settings"
